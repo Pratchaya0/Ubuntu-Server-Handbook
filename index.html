@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ubuntu Server Handbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0f0e11; --bg2:#1a181e; --bg3:#221f27;
+    --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+    --text:#f0edf5; --muted:#9b97a8; --subtle:#6b6878;
+    --ubuntu:#E95420; --ubuntu2:#FF7043; --ubuntu-light:#ffb085;
+    --code-bg:#13111A; --code-text:#F8D9C0; --code-comment:#5c5470;
+    --code-flag:#FFB085; --code-cmd:#E09070;
+    --info-bg:rgba(79,195,247,0.10); --info-border:rgba(79,195,247,0.35); --info-text:#81D4FA;
+    --warn-bg:rgba(255,179,0,0.10); --warn-border:rgba(255,179,0,0.35); --warn-text:#FFD54F;
+    --danger-bg:rgba(255,82,82,0.10); --danger-border:rgba(255,82,82,0.35); --danger-text:#FF8A80;
+    --radius:10px; --radius-lg:14px;
+  }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Syne',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6; }
+  .layout { display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:230px; flex-shrink:0; background:var(--bg2);
+    border-right:1px solid var(--border); display:flex; flex-direction:column;
+    position:fixed; top:0; left:0; bottom:0; overflow-y:auto; z-index:100;
+  }
+  .sidebar-logo { padding:1.5rem 1.25rem 1rem; border-bottom:1px solid var(--border); }
+  .sidebar-logo .badge {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(233,84,32,0.18); border:1px solid rgba(233,84,32,0.35);
+    border-radius:20px; padding:3px 10px; font-size:10px;
+    color:var(--ubuntu-light); font-weight:700; letter-spacing:.08em; margin-bottom:10px;
+  }
+  .sidebar-logo h1 { font-size:17px; font-weight:800; line-height:1.2; }
+  .sidebar-logo h1 span { color:var(--ubuntu); }
+  .sidebar-logo p { font-size:11px; color:var(--muted); margin-top:4px; }
+  .search-wrap { padding:.75rem 1rem; position:relative; }
+  .search-wrap i { position:absolute; left:18px; top:50%; transform:translateY(-50%); color:var(--subtle); font-size:15px; }
+  .search-wrap input {
+    width:100%; background:var(--bg3); border:1px solid var(--border);
+    border-radius:8px; padding:8px 10px 8px 34px;
+    font-size:12px; font-family:'Syne',sans-serif; color:var(--text); outline:none; transition:border .2s;
+  }
+  .search-wrap input::placeholder { color:var(--subtle); }
+  .search-wrap input:focus { border-color:var(--ubuntu); }
+  .nav-section { padding:.5rem 1rem .25rem; }
+  .nav-section-label { font-size:9px; font-weight:700; color:var(--subtle); letter-spacing:.1em; text-transform:uppercase; margin-bottom:.5rem; display:block; }
+  .nav-item {
+    display:flex; align-items:center; gap:9px;
+    padding:7px 10px; border-radius:8px; cursor:pointer;
+    font-size:12px; font-weight:600; color:var(--muted);
+    transition:all .15s; margin-bottom:2px;
+    border:none; background:none; width:100%; text-align:left; font-family:'Syne',sans-serif;
+  }
+  .nav-item i { font-size:15px; flex-shrink:0; }
+  .nav-item:hover { background:var(--bg3); color:var(--text); }
+  .nav-item.active { background:rgba(233,84,32,0.18); color:var(--ubuntu-light); }
+  .nav-item .count { margin-left:auto; background:var(--bg3); border-radius:10px; padding:1px 6px; font-size:10px; color:var(--subtle); }
+
+  /* MAIN */
+  .main { margin-left:230px; flex:1; }
+
+  /* HERO */
+  .hero {
+    background:linear-gradient(135deg,#1a0012 0%,#300A24 35%,#5E2750 65%,#E95420 100%);
+    padding:3rem 2.5rem 2.5rem; position:relative; overflow:hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:280px; height:280px; border-radius:50%;
+    background:radial-gradient(circle,rgba(233,84,32,0.25) 0%,transparent 70%); pointer-events:none;
+  }
+  .hero-inner { position:relative; z-index:1; max-width:680px; }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2);
+    border-radius:20px; padding:5px 14px; font-size:11px;
+    color:rgba(255,255,255,0.85); font-weight:600; letter-spacing:.06em; margin-bottom:16px;
+  }
+  .hero h2 { font-size:38px; font-weight:800; color:#fff; line-height:1.1; margin-bottom:10px; }
+  .hero h2 span { color:var(--ubuntu-light); }
+  .hero p { font-size:14px; color:rgba(255,255,255,0.6); max-width:480px; }
+  .hero-stats { display:flex; gap:2rem; margin-top:1.5rem; }
+  .stat-num { font-size:22px; font-weight:800; color:#fff; }
+  .stat-label { font-size:11px; color:rgba(255,255,255,0.5); font-weight:600; }
+
+  /* CONTENT */
+  .content { padding:1.5rem 2rem 3rem; max-width:860px; }
+  .result-info { font-size:12px; color:var(--subtle); margin-bottom:1rem; min-height:1.5rem; }
+
+  /* CARDS */
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:1rem; overflow:hidden; transition:border-color .2s; }
+  .card:hover { border-color:var(--border2); }
+  .card.open { border-color:rgba(233,84,32,0.3); }
+  .card-header { display:flex; align-items:center; gap:14px; padding:1.1rem 1.25rem; cursor:pointer; user-select:none; transition:background .15s; }
+  .card-header:hover { background:var(--bg3); }
+  .card-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+  .card-meta { flex:1; }
+  .card-title { font-weight:700; font-size:14px; color:var(--text); }
+  .card-desc { font-size:11px; color:var(--muted); margin-top:2px; }
+  .chevron { color:var(--subtle); font-size:16px; transition:transform .25s; }
+  .card.open .chevron { transform:rotate(180deg); }
+  .card-body { display:none; border-top:1px solid var(--border); padding:1.25rem 1.25rem 1.5rem; }
+  .card.open .card-body { display:block; }
+
+  /* CODE */
+  .cmd-block {
+    background:var(--code-bg); border:1px solid rgba(255,255,255,0.06);
+    border-radius:8px; padding:.85rem 1rem; margin:.6rem 0;
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    color:var(--code-text); line-height:1.8; overflow-x:auto; position:relative; white-space:pre;
+  }
+  .cmd-block .comment { color:var(--code-comment); }
+  .cmd-block .flag { color:var(--code-flag); }
+  .cmd-block .cmd { color:var(--code-cmd); }
+  .cmd-block .kw { color:#C792EA; }
+  .copy-btn {
+    position:absolute; top:8px; right:8px;
+    background:rgba(233,84,32,0.15); border:1px solid rgba(233,84,32,0.3);
+    border-radius:6px; padding:3px 10px; font-size:10px;
+    color:var(--ubuntu-light); cursor:pointer; font-family:'Syne',sans-serif; font-weight:700;
+    transition:all .15s; letter-spacing:.05em;
+  }
+  .copy-btn:hover { background:rgba(233,84,32,0.3); }
+  .copy-btn.ok { color:#6EDF8A; border-color:rgba(110,223,138,0.4); background:rgba(110,223,138,0.08); }
+
+  /* CALLOUTS */
+  .note,.warn,.danger { border-radius:0 8px 8px 0; padding:.65rem 1rem; font-size:12px; margin:.6rem 0; line-height:1.55; display:flex; align-items:flex-start; gap:8px; }
+  .note { background:var(--info-bg); border-left:3px solid var(--info-border); color:var(--info-text); }
+  .warn { background:var(--warn-bg); border-left:3px solid var(--warn-border); color:var(--warn-text); }
+  .danger { background:var(--danger-bg); border-left:3px solid var(--danger-border); color:var(--danger-text); }
+  .note i,.warn i,.danger i { font-size:15px; flex-shrink:0; margin-top:1px; }
+
+  /* MISC */
+  .label { font-size:10px; font-weight:700; color:var(--subtle); letter-spacing:.09em; text-transform:uppercase; margin:1rem 0 .4rem; display:block; }
+  .label:first-child { margin-top:0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin:.6rem 0; }
+  .mini-card { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:.65rem .8rem; }
+  .mini-card .mc-label { font-size:10px; color:var(--subtle); font-weight:600; margin-bottom:3px; }
+  .mini-card .mc-val { font-size:12px; font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--text); }
+  .step { display:flex; gap:12px; margin:.75rem 0; align-items:flex-start; }
+  .step-num { width:24px; height:24px; border-radius:50%; background:var(--ubuntu); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+  .step-text { font-size:13px; line-height:1.55; flex:1; color:var(--muted); }
+  .step-text code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--bg3); padding:1px 6px; border-radius:4px; border:1px solid var(--border); color:var(--text); }
+  .tag { display:inline-block; background:rgba(233,84,32,0.12); color:var(--ubuntu-light); border-radius:4px; padding:1px 7px; font-size:11px; font-family:'JetBrains Mono',monospace; font-weight:700; margin:1px; }
+  h4 { font-size:13px; font-weight:700; margin:1rem 0 .5rem; color:var(--text); }
+  p { font-size:13px; line-height:1.6; color:var(--muted); margin:.3rem 0; }
+  code { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--bg3); padding:1px 6px; border-radius:4px; border:1px solid var(--border); color:var(--text); }
+
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--bg3); border-radius:10px; }
+
+  .no-results { text-align:center; padding:3rem 1rem; color:var(--subtle); display:none; }
+  .no-results i { font-size:36px; margin-bottom:.5rem; display:block; }
+
+  .menu-toggle { display:none; }
+  @media(max-width:768px){
+    .sidebar { transform:translateX(-100%); transition:transform .3s; }
+    .sidebar.open { transform:translateX(0); }
+    .main { margin-left:0; }
+    .menu-toggle { display:flex; align-items:center; justify-content:center; position:fixed; top:1rem; left:1rem; z-index:200; width:40px; height:40px; border-radius:10px; background:var(--ubuntu); border:none; color:#fff; font-size:18px; cursor:pointer; }
+    .hero { padding:4rem 1.25rem 1.75rem; }
+    .hero h2 { font-size:26px; }
+    .content { padding:1rem 1.25rem 3rem; }
+    .grid2 { grid-template-columns:1fr; }
+    .hero-stats { gap:1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle menu">
+  <i class="ti ti-menu-2"></i>
+</button>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="badge"><i class="ti ti-server"></i> Ubuntu Server</div>
+    <h1>Server<br><span>Handbook</span></h1>
+    <p>Admin reference guide</p>
+  </div>
+  <div class="search-wrap">
+    <i class="ti ti-search"></i>
+    <input type="text" id="searchInput" placeholder="Search commands..." oninput="filterCards()" autocomplete="off">
+  </div>
+  <div class="nav-section">
+    <span class="nav-section-label">Sections</span>
+    <button class="nav-item active" onclick="showSection('all',this)"><i class="ti ti-layout-grid"></i> All sections <span class="count">9</span></button>
+    <button class="nav-item" onclick="showSection('docker',this)"><i class="ti ti-brand-docker" style="color:#2496ED"></i> Docker</button>
+    <button class="nav-item" onclick="showSection('services',this)"><i class="ti ti-settings-automation" style="color:#F0A080"></i> Services</button>
+    <button class="nav-item" onclick="showSection('users',this)"><i class="ti ti-users" style="color:#9B8AE0"></i> Users &amp; Groups</button>
+    <button class="nav-item" onclick="showSection('network',this)"><i class="ti ti-world" style="color:#00E5A0"></i> Network</button>
+    <button class="nav-item" onclick="showSection('firewall',this)"><i class="ti ti-shield" style="color:#FF8C00"></i> Firewall</button>
+    <button class="nav-item" onclick="showSection('database',this)"><i class="ti ti-database" style="color:#6EA6D4"></i> Database</button>
+    <button class="nav-item" onclick="showSection('reboot',this)"><i class="ti ti-refresh" style="color:#E95420"></i> Reboot</button>
+    <button class="nav-item" onclick="showSection('troubleshoot',this)"><i class="ti ti-bug" style="color:#FF5252"></i> Troubleshoot</button>
+  </div>
+  <div style="margin-top:auto;padding:1rem;border-top:1px solid var(--border)">
+    <p style="font-size:10px;color:var(--subtle);line-height:1.5">Ubuntu Server Handbook<br>Click any card to expand</p>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge"><i class="ti ti-terminal-2"></i> &nbsp;Admin Reference</div>
+      <h2>Ubuntu Server<br><span>Handbook</span></h2>
+      <p>Commands, configurations, and best practices — all in one place for sysadmins and DevOps engineers.</p>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">9</div><div class="stat-label">Sections</div></div>
+        <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Commands</div></div>
+        <div class="stat"><div class="stat-num">1</div><div class="stat-label">File</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="result-info" id="resultInfo"></div>
+
+    <!-- DOCKER -->
+    <div class="card" data-section="docker" data-tags="docker permissions chown chmod usermod jenkins ghcr prune">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#0D2A3E"><i class="ti ti-brand-docker" style="color:#2496ED"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Docker Server Setup</div>
+          <div class="card-desc">Permissions, volumes, user groups, registry</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">Set ownership on Docker data directory</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo chown</span> <span class="flag">-R</span> USER:docker /home/docker
+<span class="cmd">sudo chmod</span> <span class="flag">-R</span> 775 /home/docker</div>
+        <span class="label">Add user to any group</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo usermod</span> <span class="flag">-aG</span> [group_name] [user_name]</div>
+        <span class="label">Add Jenkins to Docker group and restart agent</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo usermod</span> <span class="flag">-aG</span> docker jenkins
+<span class="cmd">sudo systemctl restart</span> jenkins-agent</div>
+        <div class="warn"><i class="ti ti-alert-triangle"></i><span>Log out and back in (or reboot) after adding a user to a group for changes to take effect.</span></div>
+        <span class="label">Login to GitHub Container Registry (GHCR) with PAT</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">docker login</span> ghcr.io <span class="flag">-u</span> YOUR_GITHUB_USERNAME
+<span class="comment"># Enter your PAT as the password when prompted</span>
+<span class="cmd">docker pull</span> ghcr.io/YOUR_ORG/IMAGE:latest</div>
+        <span class="label">Clean up all unused Docker resources</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Removes stopped containers, unused images, networks, build cache</span>
+<span class="cmd">docker system prune</span> <span class="flag">-a</span></div>
+        <div class="danger"><i class="ti ti-trash"></i><span><code>prune -a</code> removes ALL unused images, not just dangling ones. Cannot be undone.</span></div>
+      </div>
+    </div>
+
+    <!-- JENKINS -->
+    <div class="card" data-section="services" data-tags="jenkins service systemd java agent openjdk unit">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#1A1A2E"><i class="ti ti-settings-automation" style="color:#F0A080"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Jenkins Agent Service</div>
+          <div class="card-desc">Full setup — user, Java 21, systemd unit file</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="step"><div class="step-num">1</div><div class="step-text">Create the Jenkins system user</div></div>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo useradd</span> <span class="flag">-d</span> /home/jenkins <span class="flag">-s</span> /bin/bash jenkins
+<span class="cmd">sudo chown</span> <span class="flag">-R</span> jenkins:jenkins /home/jenkins</div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">Install Java 21</div></div>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo apt update</span>
+<span class="cmd">sudo apt install</span> openjdk-21-jdk <span class="flag">-y</span></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">Create <code>/etc/systemd/system/jenkins-agent.service</code></div></div>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>[Unit]
+Description=Jenkins Agent
+After=network.target
+
+[Service]
+User=jenkins
+WorkingDirectory=/opt/jenkins-agent
+ExecStart=/usr/bin/java -jar agent.jar \
+  -url http://JENKINS_SERVER_IP:9090/ \
+  -secret YOUR_SECRET_HERE \
+  -name "docker-server-1" \
+  -webSocket \
+  -workDir "/home/jenkins"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</div>
+        <div class="step"><div class="step-num">4</div><div class="step-text">Reload and start</div></div>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo systemctl daemon-reload</span>
+<span class="cmd">sudo systemctl enable</span> jenkins-agent
+<span class="cmd">sudo systemctl start</span> jenkins-agent
+<span class="cmd">sudo systemctl status</span> jenkins-agent</div>
+        <span class="label">Common systemctl patterns</span>
+        <div class="grid2">
+          <div class="mini-card"><div class="mc-label">Enable on boot</div><div class="mc-val">systemctl enable SVC</div></div>
+          <div class="mini-card"><div class="mc-label">Disable on boot</div><div class="mc-val">systemctl disable SVC</div></div>
+          <div class="mini-card"><div class="mc-label">Restart service</div><div class="mc-val">systemctl restart SVC</div></div>
+          <div class="mini-card"><div class="mc-label">Follow logs live</div><div class="mc-val">journalctl -u SVC -f</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SSH -->
+    <div class="card" data-section="network" data-tags="ssh openssh remote github ed25519 pat keygen key">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#0A1628"><i class="ti ti-lock" style="color:#4FC3F7"></i></div>
+        <div class="card-meta">
+          <div class="card-title">SSH &amp; Remote Access</div>
+          <div class="card-desc">OpenSSH install + GitHub PAT key setup</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">Install and enable SSH server</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo systemctl status</span> ssh
+<span class="cmd">sudo apt update</span> && <span class="cmd">sudo apt install</span> openssh-server <span class="flag">-y</span>
+<span class="cmd">sudo systemctl enable --now</span> ssh</div>
+        <span class="label">Generate Ed25519 SSH key (GitHub handshake)</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Generate the key pair</span>
+<span class="cmd">ssh-keygen</span> <span class="flag">-t</span> ed25519 <span class="flag">-C</span> "your_email@example.com"
+
+<span class="comment"># Print public key — paste into GitHub → Settings → SSH Keys</span>
+cat ~/.ssh/id_ed25519.pub</div>
+        <div class="note"><i class="ti ti-info-circle"></i><span>Keep <code>~/.ssh/id_ed25519</code> secret. Only share the <code>.pub</code> file.</span></div>
+        <span class="label">Find your external (public) IP</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>curl ifconfig.me</div>
+      </div>
+    </div>
+
+    <!-- FIREWALL -->
+    <div class="card" data-section="firewall" data-tags="ufw firewall ports security incoming outgoing allow deny tcpdump">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#1A0A00"><i class="ti ti-shield" style="color:#FF8C00"></i></div>
+        <div class="card-meta">
+          <div class="card-title">UFW Firewall</div>
+          <div class="card-desc">Rules, ports, secure defaults, traffic monitoring</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Set secure defaults first</span>
+<span class="cmd">sudo ufw default deny</span> incoming
+<span class="cmd">sudo ufw default allow</span> outgoing
+
+<span class="comment"># Open only what you need</span>
+<span class="cmd">sudo ufw allow</span> 22/tcp      <span class="comment"># SSH (do this FIRST)</span>
+<span class="cmd">sudo ufw allow</span> 2222/tcp    <span class="comment"># Custom SSH port</span>
+<span class="cmd">sudo ufw allow</span> 80/tcp      <span class="comment"># HTTP</span>
+<span class="cmd">sudo ufw allow</span> 443/tcp     <span class="comment"># HTTPS</span>
+<span class="cmd">sudo ufw allow</span> 8888/tcp    <span class="comment"># aaPanel</span>
+
+<span class="comment"># Enable and verify</span>
+<span class="cmd">sudo ufw enable</span>
+<span class="cmd">sudo ufw status</span></div>
+        <div class="danger"><i class="ti ti-alert-triangle"></i><span>Always allow SSH (port 22) BEFORE enabling UFW or you will lock yourself out of the server.</span></div>
+        <span class="label">Monitor ICMP / ping traffic</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>tcpdump <span class="flag">-i</span> any icmp</div>
+        <span class="label">Remove a firewall rule</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo ufw delete allow</span> 8888/tcp
+<span class="comment"># Or by number:</span>
+<span class="cmd">sudo ufw status numbered</span>
+<span class="cmd">sudo ufw delete</span> [NUMBER]</div>
+      </div>
+    </div>
+
+    <!-- NETWORK / TIMEZONE -->
+    <div class="card" data-section="network" data-tags="timezone network ip ifconfig timedatectl region time">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#001A14"><i class="ti ti-world" style="color:#00E5A0"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Network &amp; Timezone</div>
+          <div class="card-desc">Set server timezone, find public IP</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">Set server timezone</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># List timezones</span>
+timedatectl list-timezones | grep Asia
+
+<span class="comment"># Set timezone</span>
+<span class="cmd">sudo timedatectl set-timezone</span> Asia/Bangkok
+
+<span class="comment"># Verify</span>
+timedatectl</div>
+        <div class="grid2">
+          <div class="mini-card"><div class="mc-label">Bangkok</div><div class="mc-val">Asia/Bangkok</div></div>
+          <div class="mini-card"><div class="mc-label">London</div><div class="mc-val">Europe/London</div></div>
+          <div class="mini-card"><div class="mc-label">New York</div><div class="mc-val">America/New_York</div></div>
+          <div class="mini-card"><div class="mc-label">UTC</div><div class="mc-val">UTC</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTGRESQL -->
+    <div class="card" data-section="database" data-tags="postgresql postgres database rbac user pgadmin sql role grant">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#00073D"><i class="ti ti-database" style="color:#6EA6D4"></i></div>
+        <div class="card-meta">
+          <div class="card-title">PostgreSQL Management</div>
+          <div class="card-desc">RBAC, naming conventions, psql cheatsheet, pgAdmin 4</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">RBAC — create roles and grant privileges</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment">-- App user (read/write)</span>
+<span class="kw">CREATE ROLE</span> app_user <span class="kw">WITH LOGIN PASSWORD</span> 'secure_password';
+<span class="kw">GRANT CONNECT ON DATABASE</span> mydb <span class="kw">TO</span> app_user;
+<span class="kw">GRANT USAGE ON SCHEMA</span> public <span class="kw">TO</span> app_user;
+<span class="kw">GRANT SELECT, INSERT, UPDATE ON ALL TABLES
+  IN SCHEMA</span> public <span class="kw">TO</span> app_user;
+
+<span class="comment">-- Read-only role</span>
+<span class="kw">CREATE ROLE</span> readonly_user <span class="kw">WITH LOGIN PASSWORD</span> 'ro_pass';
+<span class="kw">GRANT CONNECT ON DATABASE</span> mydb <span class="kw">TO</span> readonly_user;
+<span class="kw">GRANT SELECT ON ALL TABLES IN SCHEMA</span> public <span class="kw">TO</span> readonly_user;</div>
+        <span class="label">Naming conventions</span>
+        <div class="grid2">
+          <div class="mini-card"><div class="mc-label">Databases</div><div class="mc-val">snake_case</div></div>
+          <div class="mini-card"><div class="mc-label">Tables</div><div class="mc-val">plural_nouns</div></div>
+          <div class="mini-card"><div class="mc-label">Columns</div><div class="mc-val">snake_case</div></div>
+          <div class="mini-card"><div class="mc-label">Primary keys</div><div class="mc-val">id or table_id</div></div>
+        </div>
+        <span class="label">Connect with psql</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo -u postgres psql</span>                   <span class="comment"># as superuser</span>
+<span class="cmd">psql</span> <span class="flag">-h</span> localhost <span class="flag">-U</span> app_user <span class="flag">-d</span> mydb <span class="comment"># as app user</span>
+
+\l        <span class="comment"># list databases</span>
+\c mydb   <span class="comment"># connect to db</span>
+\dt       <span class="comment"># list tables</span>
+\du       <span class="comment"># list roles</span>
+\q        <span class="comment"># quit</span></div>
+        <div class="note"><i class="ti ti-info-circle"></i><span>pgAdmin 4 connects on port 5432. Restrict UFW: <code>sudo ufw allow from YOUR_IP to any port 5432</code></span></div>
+        <span class="label">Restart PostgreSQL</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo systemctl restart</span> postgresql
+<span class="cmd">sudo systemctl status</span> postgresql</div>
+      </div>
+    </div>
+
+    <!-- REBOOT -->
+    <div class="card" data-section="reboot" data-tags="reboot restart shutdown server uptime scheduled who">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#1A0A00"><i class="ti ti-refresh" style="color:#E95420"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Restarting the Server</div>
+          <div class="card-desc">Immediate, scheduled, and graceful reboots</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="mini-card"><div class="mc-label">Quickest</div><div class="mc-val">sudo reboot</div></div>
+          <div class="mini-card"><div class="mc-label">Modern (systemd)</div><div class="mc-val">sudo systemctl reboot</div></div>
+          <div class="mini-card"><div class="mc-label">Immediate</div><div class="mc-val">sudo shutdown -r now</div></div>
+          <div class="mini-card"><div class="mc-label">In 10 minutes</div><div class="mc-val">sudo shutdown -r +10</div></div>
+        </div>
+        <span class="label">Scheduled reboot with user broadcast</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Restart at 2:00 AM</span>
+<span class="cmd">sudo shutdown</span> <span class="flag">-r</span> 02:00
+
+<span class="comment"># Restart in 5 mins with warning to logged-in users</span>
+<span class="cmd">sudo shutdown</span> <span class="flag">-r</span> +5 "Rebooting for maintenance. Save your work."
+
+<span class="comment"># Cancel a pending shutdown</span>
+<span class="cmd">sudo shutdown</span> <span class="flag">-c</span></div>
+        <span class="label">Check logged-in users before rebooting</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>who
+last <span class="flag">-n</span> 10
+uptime</div>
+        <div class="warn"><i class="ti ti-wifi-off"></i><span>SSH sessions drop immediately on reboot. Wait ~60 seconds before reconnecting.</span></div>
+      </div>
+    </div>
+
+    <!-- TROUBLESHOOT -->
+    <div class="card" data-section="troubleshoot" data-tags="troubleshoot fix dpkg apt broken package error sources history">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#1A0000"><i class="ti ti-bug" style="color:#FF5252"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Troubleshooting</div>
+          <div class="card-desc">Broken installs, apt errors, package sources, history</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">Fix interrupted / broken installation</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Reconfigure all half-installed packages</span>
+<span class="cmd">sudo dpkg</span> <span class="flag">--configure</span> <span class="flag">-a</span>
+
+<span class="comment"># Clean and re-update</span>
+<span class="cmd">sudo apt clean</span>
+<span class="cmd">sudo apt update</span></div>
+        <span class="label">Comment out a broken repo</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Add # before the broken line to disable it</span>
+<span class="cmd">sudo nano</span> /etc/apt/sources.list
+
+<span class="comment"># Or disable a specific repo file</span>
+<span class="cmd">sudo nano</span> /etc/apt/sources.list.d/broken-repo.list</div>
+        <span class="label">Clear bash history (after working with credentials)</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>history <span class="flag">-c</span> && history <span class="flag">-w</span></div>
+        <div class="warn"><i class="ti ti-history"></i><span>This clears the current session's history only. Other users' history files are not affected.</span></div>
+      </div>
+    </div>
+
+    <!-- CONTROL PANELS -->
+    <div class="card" data-section="services" data-tags="cpanel aapanel panel hosting bt control web">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#0A1A0A"><i class="ti ti-layout-dashboard" style="color:#6EDF8A"></i></div>
+        <div class="card-meta">
+          <div class="card-title">Control Panels</div>
+          <div class="card-desc">aaPanel CLI, cPanel reference</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <h4>aaPanel (free &amp; open source)</h4>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button>bt   <span class="comment"># opens interactive aaPanel management menu</span></div>
+        <div class="note"><i class="ti ti-info-circle"></i><span>aaPanel web UI is at <code>http://YOUR_IP:8888</code> by default. Open port 8888 in UFW.</span></div>
+        <h4>cPanel (commercial)</h4>
+        <p>Commercial web hosting control panel. See pricing at <span class="tag">cpanel.net/pricing</span></p>
+        <div class="grid2">
+          <div class="mini-card"><div class="mc-label">cPanel (user)</div><div class="mc-val">:2083 (HTTPS)</div></div>
+          <div class="mini-card"><div class="mc-label">WHM (admin)</div><div class="mc-val">:2087 (HTTPS)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USER MANAGEMENT -->
+    <div class="card" data-section="users" data-tags="user group useradd usermod passwd sudo create service account">
+      <div class="card-header" onclick="toggle(this)">
+        <div class="card-icon" style="background:#0A0A1A"><i class="ti ti-users" style="color:#9B8AE0"></i></div>
+        <div class="card-meta">
+          <div class="card-title">User &amp; Group Management</div>
+          <div class="card-desc">Create users, assign groups, service accounts</div>
+        </div>
+        <i class="ti ti-chevron-down chevron"></i>
+      </div>
+      <div class="card-body">
+        <span class="label">Create users</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="comment"># Human user with home directory and bash</span>
+<span class="cmd">sudo useradd</span> <span class="flag">-m</span> <span class="flag">-s</span> /bin/bash username
+<span class="cmd">sudo passwd</span> username
+
+<span class="comment"># Service account (no home, no login shell)</span>
+<span class="cmd">sudo useradd</span> <span class="flag">-r</span> <span class="flag">-s</span> /bin/false service_name</div>
+        <span class="label">Add user to groups</span>
+        <div class="cmd-block"><button class="copy-btn" onclick="copyCmd(this)">copy</button><span class="cmd">sudo usermod</span> <span class="flag">-aG</span> sudo username      <span class="comment"># sudo privileges</span>
+<span class="cmd">sudo usermod</span> <span class="flag">-aG</span> docker username    <span class="comment"># docker access</span>
+<span class="cmd">sudo usermod</span> <span class="flag">-aG</span> www-data username  <span class="comment"># web server group</span>
+
+<span class="comment"># View groups for a user</span>
+groups username</div>
+        <div class="note"><i class="ti ti-info-circle"></i><span>The <span class="tag">-aG</span> flag appends to groups. Without <code>-a</code>, all existing groups are replaced — a very common mistake!</span></div>
+      </div>
+    </div>
+
+    <div class="no-results" id="noResults">
+      <i class="ti ti-search-off"></i>
+      <p>No commands found for that search.</p>
+      <p style="font-size:12px;margin-top:.25rem">Try keywords like <span class="tag">docker</span> <span class="tag">ssh</span> <span class="tag">ufw</span> <span class="tag">reboot</span></p>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script>
+function toggle(header){
+  header.parentElement.classList.toggle('open');
+}
+function copyCmd(btn){
+  const block=btn.parentElement;
+  const text=block.innerText.replace(/^copy$|^copied$/gm,'').trim();
+  const done=()=>{btn.textContent='copied';btn.classList.add('ok');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('ok')},2000)};
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(done)}
+  else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);done()}
+}
+function showSection(sec,btn){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(c=>{
+    c.style.display=(sec==='all'||c.dataset.section===sec)?'':'none';
+  });
+  document.getElementById('searchInput').value='';
+  updateInfo();
+}
+function filterCards(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  let vis=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    const m=!q||(c.dataset.tags||'').includes(q)||c.innerText.toLowerCase().includes(q);
+    c.style.display=m?'':'none';
+    if(m){vis++;if(q)c.classList.add('open');else c.classList.remove('open');}
+  });
+  document.getElementById('noResults').style.display=(q&&vis===0)?'block':'none';
+  const total=document.querySelectorAll('.card').length;
+  document.getElementById('resultInfo').textContent=q&&vis>0?`Found ${vis} of ${total} sections`:'';
+}
+function updateInfo(){
+  const total=document.querySelectorAll('.card').length;
+  const vis=[...document.querySelectorAll('.card')].filter(c=>c.style.display!=='none').length;
+  document.getElementById('resultInfo').textContent=vis<total?`Showing ${vis} of ${total} sections`:'';
+}
+</script>
+</body>
+</html>
